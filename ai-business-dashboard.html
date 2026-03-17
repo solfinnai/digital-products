@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Business Command Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f7f7f5;
+            --bg-tertiary: #f1f1ef;
+            --text-primary: #37352f;
+            --text-secondary: #6f6f6f;
+            --text-light: #a0a0a0;
+            --border: #e5e5e3;
+            --accent-blue: #2383e2;
+            --accent-green: #0f7b0f;
+            --accent-orange: #d9730d;
+            --accent-red: #e03e3e;
+            --accent-purple: #9065b0;
+            --shadow-light: 0 1px 3px rgba(0, 0, 0, 0.04);
+            --shadow-medium: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --radius: 8px;
+            --gap: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            font-size: 14px;
+            overflow-x: hidden;
+        }
+
+        .dashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+            display: grid;
+            gap: var(--gap);
+            grid-template-columns: 1fr 1fr 1fr;
+            grid-template-rows: auto auto auto auto;
+        }
+
+        /* Header */
+        .header {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow-light);
+            transition: box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-medium);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 16px;
+            border-radius: 2px;
+        }
+
+        /* KPI Cards */
+        .kpi-grid {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--gap);
+            margin-bottom: 20px;
+        }
+
+        .kpi-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow-light);
+        }
+
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .kpi-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-change {
+            font-size: 12px;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .kpi-change.positive { color: var(--accent-green); }
+        .kpi-change.negative { color: var(--accent-red); }
+
+        /* Revenue Tracker */
+        .revenue-tracker .card-title::before { background: var(--accent-green); }
+
+        .revenue-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--bg-tertiary);
+        }
+
+        .revenue-item:last-child { border-bottom: none; margin-bottom: 0; }
+
+        .revenue-month {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .revenue-progress {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            margin-left: 16px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 6px;
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-green);
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .revenue-numbers {
+            display: flex;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        /* Project Pipeline */
+        .project-pipeline {
+            grid-column: 1 / -1;
+        }
+
+        .project-pipeline .card-title::before { background: var(--accent-blue); }
+
+        .kanban {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .kanban-column {
+            background: var(--bg-tertiary);
+            border-radius: var(--radius);
+            padding: 12px;
+            min-height: 200px;
+        }
+
+        .kanban-header {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .kanban-item {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 8px;
+            cursor: grab;
+            font-size: 13px;
+            box-shadow: var(--shadow-light);
+            transition: all 0.2s ease;
+        }
+
+        .kanban-item:hover {
+            box-shadow: var(--shadow-medium);
+            transform: translateY(-1px);
+        }
+
+        .kanban-item:last-child { margin-bottom: 0; }
+
+        .kanban-item[contenteditable="true"]:focus {
+            outline: 2px solid var(--accent-blue);
+            outline-offset: -1px;
+        }
+
+        /* Tasks */
+        .tasks .card-title::before { background: var(--accent-orange); }
+
+        .task-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--bg-tertiary);
+        }
+
+        .task-item:last-child { border-bottom: none; }
+
+        .task-checkbox {
+            margin-top: 2px;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border);
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .task-checkbox.checked {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+            position: relative;
+        }
+
+        .task-checkbox.checked::after {
+            content: '✓';
+            color: white;
+            font-size: 10px;
+            position: absolute;
+            top: -1px;
+            left: 2px;
+        }
+
+        .task-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .task-text {
+            font-size: 14px;
+            color: var(--text-primary);
+            word-wrap: break-word;
+        }
+
+        .task-text.completed {
+            text-decoration: line-through;
+            color: var(--text-light);
+        }
+
+        .task-priority {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            margin-left: 8px;
+        }
+
+        .task-priority.high { background: #fee; color: var(--accent-red); }
+        .task-priority.medium { background: #fef7e0; color: var(--accent-orange); }
+        .task-priority.low { background: #eef7ff; color: var(--accent-blue); }
+
+        /* Calendar */
+        .calendar .card-title::before { background: var(--accent-purple); }
+
+        .calendar-week {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .calendar-day {
+            text-align: center;
+            padding: 12px 8px;
+            border-radius: 6px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+        }
+
+        .calendar-day.today {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .calendar-day-name {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .today .calendar-day-name { color: rgba(255,255,255,0.8); }
+
+        .calendar-day-number {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .calendar-events {
+            font-size: 10px;
+            color: var(--text-light);
+        }
+
+        .today .calendar-events { color: rgba(255,255,255,0.9); }
+
+        /* CRM */
+        .crm .card-title::before { background: var(--accent-purple); }
+
+        .crm-item {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--bg-tertiary);
+            align-items: center;
+        }
+
+        .crm-item:last-child { border-bottom: none; }
+
+        .crm-name {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .crm-company {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .crm-status {
+            font-size: 11px;
+            font-weight: 500;
+            padding: 4px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .crm-status.lead { background: #eef7ff; color: var(--accent-blue); }
+        .crm-status.proposal { background: #fef7e0; color: var(--accent-orange); }
+        .crm-status.client { background: #f0f9f0; color: var(--accent-green); }
+
+        /* Goals */
+        .goals .card-title::before { background: var(--accent-red); }
+
+        .goal-item {
+            margin-bottom: 16px;
+        }
+
+        .goal-item:last-child { margin-bottom: 0; }
+
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .goal-name {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .goal-percentage {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .goal-progress {
+            height: 8px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .goal-progress-fill {
+            height: 100%;
+            background: var(--accent-blue);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        /* Add buttons */
+        .add-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-tertiary);
+            border: 1px dashed var(--border);
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 12px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .add-button:hover {
+            background: var(--bg-primary);
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        /* Footer */
+        .footer {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 24px 0;
+            margin-top: 40px;
+            border-top: 1px solid var(--border);
+            color: var(--text-light);
+            font-size: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .dashboard {
+                grid-template-columns: 1fr 1fr;
+            }
+            .kanban {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                padding: 16px;
+            }
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .kanban {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            .calendar-week {
+                grid-template-columns: 1fr;
+                gap: 4px;
+            }
+            .calendar-day {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                text-align: left;
+                padding: 8px 12px;
+            }
+            .calendar-day-name {
+                margin-bottom: 0;
+                min-width: 40px;
+            }
+            .calendar-day-number {
+                margin-bottom: 0;
+                min-width: 30px;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            body { background: white; }
+            .card { box-shadow: none; }
+            .add-button { display: none; }
+            .task-checkbox { border-color: #333; }
+        }
+
+        /* Editable styles */
+        [contenteditable="true"]:focus {
+            outline: 2px solid var(--accent-blue);
+            outline-offset: -1px;
+            border-radius: 4px;
+        }
+
+        /* Hide scrollbars but keep functionality */
+        .kanban-column::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .kanban-column::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .kanban-column::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Header -->
+        <div class="header">
+            <h1>AI Business Command Center</h1>
+            <p>Track revenue, projects, clients, and goals in one view</p>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-value" style="color: var(--accent-green);" id="kpi-revenue">$0</div>
+                <div class="kpi-label">Monthly Revenue</div>
+                <div class="kpi-change positive" id="kpi-revenue-change">+0% vs last month</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value" style="color: var(--accent-blue);" id="kpi-clients">0</div>
+                <div class="kpi-label">Active Clients</div>
+                <div class="kpi-change positive" id="kpi-clients-change">+0 this month</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value" style="color: var(--accent-purple);" id="kpi-projects">0</div>
+                <div class="kpi-label">Active Projects</div>
+                <div class="kpi-change" id="kpi-projects-change">0 launched this month</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value" style="color: var(--accent-orange);" id="kpi-tasks">0</div>
+                <div class="kpi-label">Open Tasks</div>
+                <div class="kpi-change" id="kpi-tasks-change">0 completed today</div>
+            </div>
+        </div>
+
+        <!-- Revenue Tracker -->
+        <div class="card revenue-tracker">
+            <div class="card-title">Revenue Tracker</div>
+            <div id="revenue-list">
+                <!-- Revenue items will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Daily Tasks -->
+        <div class="card tasks">
+            <div class="card-title">Today's Tasks</div>
+            <div id="task-list">
+                <!-- Tasks will be populated by JavaScript -->
+            </div>
+            <div class="add-button" onclick="addTask()">+ Add Task</div>
+        </div>
+
+        <!-- Goals -->
+        <div class="card goals">
+            <div class="card-title">Goal Tracker</div>
+            <div id="goals-list">
+                <!-- Goals will be populated by JavaScript -->
+            </div>
+            <div class="add-button" onclick="addGoal()">+ Add Goal</div>
+        </div>
+
+        <!-- Project Pipeline -->
+        <div class="card project-pipeline">
+            <div class="card-title">Project Pipeline</div>
+            <div class="kanban">
+                <div class="kanban-column" data-status="idea">
+                    <div class="kanban-header">Idea</div>
+                    <div class="kanban-items" id="kanban-idea">
+                        <!-- Projects will be populated by JavaScript -->
+                    </div>
+                    <div class="add-button" onclick="addProject('idea')">+ Add Project</div>
+                </div>
+                <div class="kanban-column" data-status="building">
+                    <div class="kanban-header">Building</div>
+                    <div class="kanban-items" id="kanban-building"></div>
+                    <div class="add-button" onclick="addProject('building')">+ Add Project</div>
+                </div>
+                <div class="kanban-column" data-status="launched">
+                    <div class="kanban-header">Launched</div>
+                    <div class="kanban-items" id="kanban-launched"></div>
+                    <div class="add-button" onclick="addProject('launched')">+ Add Project</div>
+                </div>
+                <div class="kanban-column" data-status="scaling">
+                    <div class="kanban-header">Scaling</div>
+                    <div class="kanban-items" id="kanban-scaling"></div>
+                    <div class="add-button" onclick="addProject('scaling')">+ Add Project</div>
+                </div>
+                <div class="kanban-column" data-status="killed">
+                    <div class="kanban-header">Killed</div>
+                    <div class="kanban-items" id="kanban-killed"></div>
+                    <div class="add-button" onclick="addProject('killed')">+ Add Project</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Calendar -->
+        <div class="card calendar">
+            <div class="card-title">This Week</div>
+            <div class="calendar-week" id="calendar-week">
+                <!-- Calendar will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- CRM -->
+        <div class="card crm">
+            <div class="card-title">Client CRM</div>
+            <div id="crm-list">
+                <!-- CRM items will be populated by JavaScript -->
+            </div>
+            <div class="add-button" onclick="addClient()">+ Add Client</div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            Created by Executive Intelligence | executiveintelligence.ai
+        </div>
+    </div>
+
+    <script>
+        // Data structure
+        let dashboardData = {
+            revenue: [
+                { month: 'Jan 2024', target: 10000, actual: 8500 },
+                { month: 'Feb 2024', target: 12000, actual: 11200 },
+                { month: 'Mar 2024', target: 15000, actual: 13800 }
+            ],
+            tasks: [
+                { id: 1, text: 'Finish client proposal', priority: 'high', completed: false },
+                { id: 2, text: 'Review marketing materials', priority: 'medium', completed: true },
+                { id: 3, text: 'Schedule team meeting', priority: 'low', completed: false }
+            ],
+            projects: {
+                idea: ['AI Content Generator', 'Mobile App Redesign'],
+                building: ['Website Rebuild', 'Customer Portal'],
+                launched: ['Analytics Dashboard'],
+                scaling: ['E-commerce Platform'],
+                killed: ['Old Blog System']
+            },
+            clients: [
+                { name: 'John Smith', company: 'Tech Corp', status: 'client', nextAction: 'Quarterly review' },
+                { name: 'Sarah Johnson', company: 'StartupXYZ', status: 'proposal', nextAction: 'Send contract' },
+                { name: 'Mike Wilson', company: 'BigCorp Inc', status: 'lead', nextAction: 'Discovery call' }
+            ],
+            goals: [
+                { name: 'Monthly Revenue Target', current: 13800, target: 15000 },
+                { name: 'New Clients This Quarter', current: 3, target: 5 },
+                { name: 'Project Launches', current: 2, target: 4 }
+            ],
+            calendar: {
+                'Mon': ['Client call 10am', 'Design review 2pm'],
+                'Tue': ['Team standup 9am'],
+                'Wed': ['Proposal deadline'],
+                'Thu': ['User testing 3pm'],
+                'Fri': ['Weekly review 4pm'],
+                'Sat': [],
+                'Sun': ['Content planning']
+            }
+        };
+
+        // Load data from localStorage
+        function loadData() {
+            const saved = localStorage.getItem('aiBizDashboard');
+            if (saved) {
+                try {
+                    dashboardData = { ...dashboardData, ...JSON.parse(saved) };
+                } catch (e) {
+                    console.warn('Failed to load saved data:', e);
+                }
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('aiBizDashboard', JSON.stringify(dashboardData));
+        }
+
+        // Render KPIs
+        function renderKPIs() {
+            const currentRevenue = dashboardData.revenue.length > 0 ? 
+                dashboardData.revenue[dashboardData.revenue.length - 1].actual : 0;
+            const activeClients = dashboardData.clients.filter(c => c.status === 'client').length;
+            const activeProjects = Object.values(dashboardData.projects).flat().length - dashboardData.projects.killed.length;
+            const openTasks = dashboardData.tasks.filter(t => !t.completed).length;
+            const completedToday = dashboardData.tasks.filter(t => t.completed).length;
+
+            document.getElementById('kpi-revenue').textContent = `$${currentRevenue.toLocaleString()}`;
+            document.getElementById('kpi-clients').textContent = activeClients;
+            document.getElementById('kpi-projects').textContent = activeProjects;
+            document.getElementById('kpi-tasks').textContent = openTasks;
+            document.getElementById('kpi-tasks-change').textContent = `${completedToday} completed today`;
+        }
+
+        // Render revenue tracker
+        function renderRevenue() {
+            const container = document.getElementById('revenue-list');
+            container.innerHTML = dashboardData.revenue.map(item => {
+                const percentage = Math.min(100, Math.round((item.actual / item.target) * 100));
+                return `
+                    <div class="revenue-item">
+                        <div class="revenue-month">${item.month}</div>
+                        <div class="revenue-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${percentage}%"></div>
+                            </div>
+                            <div class="revenue-numbers">
+                                <span>$${item.actual.toLocaleString()}</span>
+                                <span>/</span>
+                                <span>$${item.target.toLocaleString()}</span>
+                                <span>${percentage}%</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render tasks
+        function renderTasks() {
+            const container = document.getElementById('task-list');
+            container.innerHTML = dashboardData.tasks.map(task => `
+                <div class="task-item">
+                    <div class="task-checkbox ${task.completed ? 'checked' : ''}" 
+                         onclick="toggleTask(${task.id})"></div>
+                    <div class="task-content">
+                        <div class="task-text ${task.completed ? 'completed' : ''}" 
+                             contenteditable="true" 
+                             onblur="updateTaskText(${task.id}, this.textContent)">${task.text}</div>
+                        <span class="task-priority ${task.priority}">${task.priority}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render projects (Kanban)
+        function renderProjects() {
+            Object.keys(dashboardData.projects).forEach(status => {
+                const container = document.getElementById(`kanban-${status}`);
+                container.innerHTML = dashboardData.projects[status].map((project, index) => `
+                    <div class="kanban-item" 
+                         contenteditable="true" 
+                         data-status="${status}" 
+                         data-index="${index}"
+                         onblur="updateProject('${status}', ${index}, this.textContent)"
+                         draggable="true"
+                         ondragstart="dragStart(event)"
+                         ondragover="allowDrop(event)"
+                         ondrop="dropProject(event)">${project}</div>
+                `).join('');
+            });
+        }
+
+        // Render CRM
+        function renderCRM() {
+            const container = document.getElementById('crm-list');
+            container.innerHTML = dashboardData.clients.map((client, index) => `
+                <div class="crm-item">
+                    <div>
+                        <div class="crm-name" contenteditable="true" 
+                             onblur="updateClient(${index}, 'name', this.textContent)">${client.name}</div>
+                        <div class="crm-company" contenteditable="true" 
+                             onblur="updateClient(${index}, 'company', this.textContent)">${client.company}</div>
+                    </div>
+                    <div contenteditable="true" 
+                         onblur="updateClient(${index}, 'nextAction', this.textContent)">${client.nextAction}</div>
+                    <div class="crm-status ${client.status}" 
+                         onclick="cycleClientStatus(${index})">${client.status}</div>
+                </div>
+            `).join('');
+        }
+
+        // Render goals
+        function renderGoals() {
+            const container = document.getElementById('goals-list');
+            container.innerHTML = dashboardData.goals.map((goal, index) => {
+                const percentage = Math.min(100, Math.round((goal.current / goal.target) * 100));
+                return `
+                    <div class="goal-item">
+                        <div class="goal-header">
+                            <div class="goal-name" contenteditable="true" 
+                                 onblur="updateGoal(${index}, 'name', this.textContent)">${goal.name}</div>
+                            <div class="goal-percentage">${goal.current}/${goal.target} (${percentage}%)</div>
+                        </div>
+                        <div class="goal-progress">
+                            <div class="goal-progress-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render calendar
+        function renderCalendar() {
+            const container = document.getElementById('calendar-week');
+            const today = new Date();
+            const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            
+            // Get the start of the week (Sunday)
+            const startOfWeek = new Date(today);
+            startOfWeek.setDate(today.getDate() - today.getDay());
+            
+            container.innerHTML = daysOfWeek.map((day, index) => {
+                const currentDate = new Date(startOfWeek);
+                currentDate.setDate(startOfWeek.getDate() + index);
+                const dayNumber = currentDate.getDate();
+                const isToday = currentDate.toDateString() === today.toDateString();
+                const events = dashboardData.calendar[day] || [];
+                
+                return `
+                    <div class="calendar-day ${isToday ? 'today' : ''}">
+                        <div class="calendar-day-name">${day}</div>
+                        <div class="calendar-day-number">${dayNumber}</div>
+                        <div class="calendar-events">${events.join('<br>')}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Task functions
+        function toggleTask(id) {
+            const task = dashboardData.tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveData();
+                renderTasks();
+                renderKPIs();
+            }
+        }
+
+        function updateTaskText(id, newText) {
+            const task = dashboardData.tasks.find(t => t.id === id);
+            if (task && newText.trim()) {
+                task.text = newText.trim();
+                saveData();
+            }
+        }
+
+        function addTask() {
+            const newId = Math.max(...dashboardData.tasks.map(t => t.id), 0) + 1;
+            dashboardData.tasks.push({
+                id: newId,
+                text: 'New task',
+                priority: 'medium',
+                completed: false
+            });
+            saveData();
+            renderTasks();
+            renderKPIs();
+        }
+
+        // Project functions
+        function addProject(status) {
+            dashboardData.projects[status].push('New project');
+            saveData();
+            renderProjects();
+            renderKPIs();
+        }
+
+        function updateProject(status, index, newText) {
+            if (newText.trim()) {
+                dashboardData.projects[status][index] = newText.trim();
+                saveData();
+            }
+        }
+
+        // Drag and drop for projects
+        let draggedElement = null;
+
+        function dragStart(e) {
+            draggedElement = e.target;
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function allowDrop(e) {
+            e.preventDefault();
+        }
+
+        function dropProject(e) {
+            e.preventDefault();
+            if (!draggedElement) return;
+            
+            const targetColumn = e.target.closest('.kanban-column');
+            if (!targetColumn) return;
+            
+            const newStatus = targetColumn.dataset.status;
+            const oldStatus = draggedElement.dataset.status;
+            const oldIndex = parseInt(draggedElement.dataset.index);
+            
+            if (newStatus !== oldStatus) {
+                const projectText = dashboardData.projects[oldStatus][oldIndex];
+                dashboardData.projects[oldStatus].splice(oldIndex, 1);
+                dashboardData.projects[newStatus].push(projectText);
+                saveData();
+                renderProjects();
+                renderKPIs();
+            }
+        }
+
+        // Client functions
+        function updateClient(index, field, value) {
+            if (value.trim()) {
+                dashboardData.clients[index][field] = value.trim();
+                saveData();
+            }
+        }
+
+        function cycleClientStatus(index) {
+            const statuses = ['lead', 'proposal', 'client'];
+            const current = dashboardData.clients[index].status;
+            const currentIndex = statuses.indexOf(current);
+            const nextIndex = (currentIndex + 1) % statuses.length;
+            dashboardData.clients[index].status = statuses[nextIndex];
+            saveData();
+            renderCRM();
+            renderKPIs();
+        }
+
+        function addClient() {
+            dashboardData.clients.push({
+                name: 'New Client',
+                company: 'Company Name',
+                status: 'lead',
+                nextAction: 'Initial contact'
+            });
+            saveData();
+            renderCRM();
+            renderKPIs();
+        }
+
+        // Goal functions
+        function updateGoal(index, field, value) {
+            if (value.trim()) {
+                dashboardData.goals[index][field] = value.trim();
+                saveData();
+                renderGoals();
+            }
+        }
+
+        function addGoal() {
+            dashboardData.goals.push({
+                name: 'New Goal',
+                current: 0,
+                target: 100
+            });
+            saveData();
+            renderGoals();
+        }
+
+        // Initialize dashboard
+        function init() {
+            loadData();
+            renderKPIs();
+            renderRevenue();
+            renderTasks();
+            renderProjects();
+            renderCRM();
+            renderGoals();
+            renderCalendar();
+        }
+
+        // Auto-save when the page is about to unload
+        window.addEventListener('beforeunload', saveData);
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
